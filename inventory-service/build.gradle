@@ -1,0 +1,4 @@
+dependencies {
+    // 공통 의존성은 루트 build.gradle 의 subprojects 블록에서 정의됨
+}
+

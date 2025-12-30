@@ -1,0 +1,102 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.2.5' apply false
+    id 'io.spring.dependency-management' version '1.1.4' apply false
+}
+
+allprojects {
+    group = 'com.example'
+    version = '1.0.0'
+    
+    repositories {
+        mavenCentral()
+    }
+}
+
+subprojects {
+    apply plugin: 'java'
+    apply plugin: 'org.springframework.boot'
+    apply plugin: 'io.spring.dependency-management'
+    
+    java {
+        sourceCompatibility = '17'
+    }
+    
+    configurations {
+        compileOnly {
+            extendsFrom annotationProcessor
+        }
+    }
+    
+    dependencies {
+        implementation 'org.springframework.boot:spring-boot-starter-web'
+        implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+        implementation 'org.springframework.kafka:spring-kafka'
+        implementation 'mysql:mysql-connector-java:8.0.33'
+        implementation 'org.springframework.boot:spring-boot-starter-validation'
+        
+        compileOnly 'org.projectlombok:lombok'
+        annotationProcessor 'org.projectlombok:lombok'
+        
+        // ========== 테스트 의존성 ==========
+        testImplementation 'org.springframework.boot:spring-boot-starter-test'
+        testImplementation 'org.springframework.kafka:spring-kafka-test'
+        
+        // H2 인메모리 DB (통합 테스트용)
+        testImplementation 'com.h2database:h2'
+        
+        // Testcontainers (E2E 테스트용)
+        testImplementation 'org.testcontainers:testcontainers:1.19.3'
+        testImplementation 'org.testcontainers:junit-jupiter:1.19.3'
+        testImplementation 'org.testcontainers:kafka:1.19.3'
+        testImplementation 'org.testcontainers:mysql:1.19.3'
+        
+        // AssertJ (가독성 좋은 assertions)
+        testImplementation 'org.assertj:assertj-core:3.24.2'
+        
+        // Awaitility (비동기 테스트 지원)
+        testImplementation 'org.awaitility:awaitility:4.2.0'
+        
+        // Mockito (Mock 객체)
+        testImplementation 'org.mockito:mockito-core:5.8.0'
+        testImplementation 'org.mockito:mockito-junit-jupiter:5.8.0'
+        
+        // 테스트용 Lombok
+        testCompileOnly 'org.projectlombok:lombok'
+        testAnnotationProcessor 'org.projectlombok:lombok'
+    }
+    
+    // JaCoCo 플러그인 적용 (코드 커버리지)
+    apply plugin: 'jacoco'
+    
+    jacoco {
+        toolVersion = "0.8.11"
+    }
+    
+    tasks.named('test') {
+        useJUnitPlatform()
+        finalizedBy jacocoTestReport  // 테스트 후 커버리지 리포트 생성
+    }
+    
+    jacocoTestReport {
+        dependsOn test
+        reports {
+            xml.required = true
+            html.required = true
+        }
+    }
+    
+    // 커버리지 80% 미만 시 빌드 실패
+    jacocoTestCoverageVerification {
+        violationRules {
+            rule {
+                limit {
+                    minimum = 0.80  // 80% 커버리지 요구
+                }
+            }
+        }
+    }
+    
+    check.dependsOn jacocoTestCoverageVerification
+}
+
